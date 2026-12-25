@@ -1,0 +1,17 @@
+{
+  "id": "com.111330.jianyingclass",
+  "name": "剪映创作课堂下载",
+  "version": "1.1.2",
+  "description": "下载剪映创作课堂的课程视频，自动解密成能直接播放的 mp4",
+  "author": "111330",
+  "standalone": true,
+  "main": "main.js",
+  "icon": "icon.png",
+  "minAppVersion": "2.13.0",
+  "permissions": [
+    "membership:read",
+    "events:subscribe",
+    "accounts:read",
+    "cookies:read"
+  ]
+}

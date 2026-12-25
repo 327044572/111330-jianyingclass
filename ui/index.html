@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>剪映创作课堂下载</title>
+<link rel="stylesheet" href="../kit/ui/kit.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="kit">
+<header class="kit-header">
+  <div class="kit-brand">
+    <img src="../icon.png" alt="">
+    <div>
+      <h1 data-kit-text="title">剪映创作课堂下载</h1>
+      <p><span data-kit-text="version"></span> · 课程列表解析 · 自动解密成普通 mp4</p>
+    </div>
+  </div>
+  <nav class="kit-tabs">
+    <button class="kit-tab active" data-view="parse">下载</button>
+    <button class="kit-tab" data-view="jobs">任务 <span class="kit-count kit-hidden" id="job-count"></span></button>
+    <button class="kit-tab" data-view="settings">设置</button>
+  </nav>
+  <div class="kit-header-actions">
+    <span class="kit-badge" id="whoami" title="">登录状态读取中…</span>
+    <button class="kit-btn sm ghost" data-kit="open-dir">打开下载目录</button>
+  </div>
+</header>
+
+<main class="kit-main">
+  <div class="kit-banner warn kit-hidden" id="login-banner">
+    <div class="kit-grow">
+      <strong id="login-title">没登录也能下免费课</strong>
+      <div id="login-text" class="login-text"></div>
+    </div>
+    <div class="kit-row nowrap">
+      <button class="kit-btn sm primary" id="login-open">登录剪映</button>
+      <button class="kit-btn sm ghost" id="login-close">关闭</button>
+    </div>
+  </div>
+
+  <section class="kit-view active" id="view-parse">
+    <div class="kit-stack">
+      <div class="kit-card">
+        <div class="kit-card-body kit-hero">
+          <textarea id="input" class="kit-textarea" rows="2" spellcheck="false"
+            placeholder="粘贴剪映创作课堂的课程链接，比如 https://www.capcut.cn/learning/topic_detail/7128272592783428894/1"></textarea>
+          <div class="kit-row">
+            <button class="kit-btn primary" id="btn-parse">解析课程</button>
+            <button class="kit-btn" id="btn-paste">粘贴剪贴板</button>
+            <button class="kit-btn ghost" id="btn-clear">清空结果</button>
+            <span class="kit-spacer"></span>
+            <span class="kit-muted" id="parse-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kit-card">
+        <div class="kit-card-body">
+          <div class="options">
+            <label class="opt" title="自动 = 每节课能拿到的最高清晰度">清晰度
+              <select class="kit-select" id="opt-quality" data-setting="quality">
+                <option value="auto">自动（最高）</option>
+                <option value="1080">1080P（有则用）</option>
+                <option value="720">720P</option>
+                <option value="540">540P</option>
+                <option value="480">480P</option>
+              </select>
+            </label>
+            <label class="opt folder-opt">保存到文件夹
+              <input class="kit-input" id="folder" placeholder="解析后自动填课程文件夹名" spellcheck="false">
+            </label>
+          </div>
+          <hr class="kit-divider">
+          <div id="account"></div>
+        </div>
+      </div>
+
+      <div id="errors"></div>
+      <div id="results" class="kit-stack"></div>
+
+      <div class="kit-empty" id="parse-empty">
+        <div class="kit-empty-icon">🎬</div>
+        <div class="kit-empty-title">粘贴课程链接后点「解析课程」</div>
+        <div class="support-list">
+          <span class="kit-chip">topic_detail 课程链接</span>
+          <span class="kit-chip">手机端分享文案</span>
+          <span class="kit-chip">课程 ID</span>
+        </div>
+        <div class="kit-muted">解析出来的是整门课的课时列表，勾选想要的课时再下载。下载完成后插件会自动把加密的 mp4 解密成普通 mp4，可以直接播放。<br>免费课程不登录也能下；需要登录或已购买的课程，请在下方「账号」里选保持器里已登录的剪映账号，或点右上角「登录剪映」。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kit-view" id="view-jobs">
+    <div class="kit-card">
+      <div class="kit-card-header">
+        <h3>下载任务</h3>
+        <span class="kit-sub">下载走客户端下载中心，完成后自动解密</span>
+        <span class="kit-spacer"></span>
+        <button class="kit-btn sm ghost" id="btn-clear-jobs">清除已结束</button>
+      </div>
+      <div class="kit-card-body flush" id="jobs"></div>
+    </div>
+  </section>
+
+  <section class="kit-view" id="view-settings">
+    <div class="kit-stack">
+      <div class="kit-card">
+        <div class="kit-card-header"><h3>保存位置</h3></div>
+        <div class="kit-card-body kit-stack">
+          <div class="kit-row nowrap">
+            <input class="kit-input kit-grow" readonly data-setting="downloadDir" placeholder="默认：客户端为插件分配的下载目录">
+            <button class="kit-btn" data-pick-dir="downloadDir">选择…</button>
+            <button class="kit-btn ghost" id="btn-reset-dir">恢复默认</button>
+          </div>
+          <div class="kit-muted small">当前保存到：<span data-kit-text="download-dir"></span></div>
+          <div class="kit-muted small">每门课在下载目录下单独建一个文件夹，课时按序号命名。</div>
+        </div>
+      </div>
+
+      <div class="kit-card">
+        <div class="kit-card-header"><h3>下载</h3></div>
+        <div class="kit-card-body">
+          <div class="kit-form">
+            <div class="kit-field">
+              <label>默认清晰度</label>
+              <select class="kit-select" id="opt-quality-settings" data-setting="quality">
+                <option value="auto">自动（最高）</option>
+                <option value="1080">1080P（有则用）</option>
+                <option value="720">720P</option>
+                <option value="540">540P</option>
+                <option value="480">480P</option>
+              </select>
+              <span class="kit-hint">选的档位这节课没有时，自动用它能给的最高档</span>
+            </div>
+            <div class="kit-field">
+              <label>同时下载数</label>
+              <input class="kit-input" type="number" min="1" max="5" data-setting="concurrency">
+              <span class="kit-hint">1–5，一次批量下很多节课时建议 2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kit-card">
+        <div class="kit-card-header"><h3>账号</h3><span class="kit-sub">解析课时不需要登录；付费课、需要购买的内容要登录</span></div>
+        <div class="kit-card-body" id="account-settings"></div>
+      </div>
+
+      <div class="kit-card">
+        <div class="kit-card-header"><h3>下载的 mp4 是什么</h3></div>
+        <div class="kit-card-body kit-muted about">
+          <p>剪映创作课堂的片源是加密的 mp4（CENC / AES-CTR）：直接下下来能拷走但播不了。插件在下载完成后用这节课自己的播放授权把加密样本解密，写出的是普通 mp4，任何播放器都能放，也可以直接拖进剪映里剪辑。</p>
+          <p>清晰度以平台当前提供的为准，一般课程最高 720P。课时列表读自平台的课程内容接口，和网页上看到的一致。</p>
+          <p>下载的内容仅供个人学习与备份，请尊重创作者版权，不要二次传播或用于商业用途。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="kit-footer">
+  <span>保存到：</span><span class="kit-ellipsis footer-dir" data-kit-text="download-dir"></span>
+  <span class="kit-spacer"></span>
+  <span>仅供个人学习与备份</span>
+</footer>
+
+<script src="../kit/ui/kit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
